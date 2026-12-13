@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — StudySphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('studysphere.theme'));var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body x-data="settingsPage()">
+  <div id="shell"></div>
+  <main class="app-main" style="display:flex;flex-direction:column;gap:20px;">
+    <div>
+      <h1 class="page-h1">Settings</h1>
+      <p class="page-sub">Manage your account, appearance and StudySphere data.</p>
+    </div>
+
+    <!-- Profile -->
+    <div class="settings-card">
+      <div class="settings-head"><span x-html="Icons.user"></span><h2 class="settings-title">Profile</h2></div>
+      <div class="settings-form-grid">
+        <div>
+          <label class="label" for="profile-name">Display name</label>
+          <input id="profile-name" class="input" type="text" x-model="nameDraft">
+        </div>
+        <div>
+          <label class="label" for="profile-email">Email</label>
+          <input id="profile-email" class="input" type="email" :value="email" readonly style="background:var(--bg-elev-2);">
+        </div>
+      </div>
+      <div class="settings-actions">
+        <button class="btn btn-primary btn-sm" @click="saveName" :disabled="!nameChanged">Save changes</button>
+        <button class="btn btn-secondary btn-sm" @click="logout" x-html="Icons.logOut + '<span>Sign out</span>'"></button>
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="settings-card">
+      <div class="settings-head"><span x-html="Icons.palette"></span><h2 class="settings-title">Appearance</h2></div>
+      <p class="settings-desc">Your theme preference is saved in this browser.</p>
+      <div class="settings-grid">
+        <button class="theme-option" :class="{ 'is-active': !$store.theme.isDark }" @click="$store.theme.set('light')">
+          <span class="theme-icon theme-icon-light" x-html="Icons.sun"></span>
+          <span>
+            <span style="display:block;font-size:13px;font-weight:600;">Light mode</span>
+            <span style="display:block;font-size:11px;color:var(--text-muted);">Bright and clean</span>
+          </span>
+        </button>
+        <button class="theme-option" :class="{ 'is-active': $store.theme.isDark }" @click="$store.theme.set('dark')">
+          <span class="theme-icon theme-icon-dark" x-html="Icons.moon"></span>
+          <span>
+            <span style="display:block;font-size:13px;font-weight:600;">Dark mode</span>
+            <span style="display:block;font-size:11px;color:var(--text-muted);">Easier on the eyes at night</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Data -->
+    <div class="settings-card">
+      <div class="settings-head"><span x-html="Icons.database"></span><h2 class="settings-title">Data and storage</h2></div>
+      <p class="settings-desc">StudySphere stores your tasks locally in this browser using <code>localStorage</code>. Nothing is sent to a server.</p>
+      <div class="info-row"><dt>Tasks stored</dt><dd x-text="$store.tasks.items.length"></dd></div>
+      <div class="danger-banner">
+        <p>Clear all tasks</p>
+        <p>Permanently delete every task in your account.</p>
+        <button class="btn btn-danger btn-sm" style="margin-top:8px;" @click="clearAll" :disabled="$store.tasks.items.length === 0" x-html="Icons.trash + '<span>Clear all tasks</span>'"></button>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="settings-card">
+      <div class="settings-head"><span x-html="Icons.info"></span><h2 class="settings-title">About StudySphere</h2></div>
+      <p class="settings-desc">StudySphere is a student task manager built with HTML, CSS, JavaScript and Alpine.js for the Oasis Infobyte Web Development and Designing Internship (Level 2, Task 3).</p>
+      <div class="settings-form-grid">
+        <div class="info-row"><dt>Version</dt><dd x-text="version"></dd></div>
+        <div class="info-row"><dt>Storage</dt><dd>Browser localStorage</dd></div>
+      </div>
+    </div>
+
+    <!-- Delete account -->
+    <div class="settings-card danger-card">
+      <div class="settings-head"><span x-html="Icons.alertTriangle" style="color:var(--danger-700);"></span><h2 class="settings-title danger-title">Delete account</h2></div>
+      <p class="settings-desc">Permanently delete your account and every task stored in this browser. This cannot be undone.</p>
+      <button class="btn btn-danger btn-sm" @click="openDeleteModal" x-html="Icons.trash + '<span>Delete my account</span>'"></button>
+    </div>
+  </main>
+
+  <!-- Delete account modal -->
+  <div class="modal-overlay" x-show="deleteOpen" @click.self="deleteOpen = false" x-cloak>
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Delete your account?</h2>
+          <p class="modal-desc">This will permanently remove your account and all associated tasks.</p>
+        </div>
+        <button class="icon-btn" @click="deleteOpen = false" aria-label="Close" x-html="Icons.x"></button>
+      </div>
+      <div class="modal-body">
+        <label class="label" for="delete-pw">Confirm with your password</label>
+        <input id="delete-pw" class="input" type="password" x-model="deletePassword" autocomplete="current-password">
+        <template x-if="deleteError"><p class="error-text" x-text="deleteError"></p></template>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" @click="deleteOpen = false" :disabled="deleting">Cancel</button>
+        <button class="btn btn-danger" @click="doDelete" :disabled="deleting" x-text="deleting ? 'Deleting...' : 'Delete account'"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/date.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/icons.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/shell.js"></script>
+  <script src="../js/guard.js"></script>
+  <script src="../js/stores.js"></script>
+  <script src="../js/pages/settings.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <script>(function(){ if (!Guard.requireAuth()) return; mountShell('settings'); })();</script>
+</body>
+</html>

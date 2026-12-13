@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Completed Tasks — StudySphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('studysphere.theme'));var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body x-data="tasksPage('completed')">
+  <div id="shell"></div>
+  <main class="app-main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-h1">Completed Tasks</h1>
+        <p class="page-sub">Your finished work — great job!</p>
+      </div>
+      <button class="btn btn-primary" @click="$store.ui.openTaskForm()" x-html="Icons.plus + '<span>Add Task</span>'"></button>
+    </div>
+
+    <div class="filters-card">
+      <div class="filters-grid">
+        <select class="input" x-model="filters.category" aria-label="Category">
+          <option value="all">All categories</option>
+          <template x-for="c in categories"><option :value="c" x-text="c"></option></template>
+        </select>
+        <select class="input" x-model="filters.priority" aria-label="Priority">
+          <option value="all">All priorities</option>
+          <template x-for="p in priorities"><option :value="p" x-text="p"></option></template>
+        </select>
+        <select class="input" x-model="filters.sort" aria-label="Sort">
+          <option value="dueAsc">Due date (soonest)</option>
+          <option value="dueDesc">Due date (latest)</option>
+          <option value="createdDesc">Newest created</option>
+          <option value="createdAsc">Oldest created</option>
+          <option value="priority">Priority (high first)</option>
+          <option value="title">Title (A–Z)</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" @click="reset">Clear filters</button>
+      </div>
+      <p class="filters-meta" x-text="'Showing ' + visible.length + ' of ' + scoped.length + ' completed tasks'"></p>
+    </div>
+
+    <template x-if="scoped.length === 0">
+      <div class="empty-state" style="margin-top:20px;">
+        <span class="empty-state-icon" x-html="Icons.check"></span>
+        <p class="empty-state-title">No completed tasks yet</p>
+        <p class="empty-state-desc">Complete a task and it will appear here.</p>
+        <div class="empty-state-actions"><button class="btn btn-primary" @click="$store.ui.openTaskForm()" x-html="Icons.plus + '<span>Add Task</span>'"></button></div>
+      </div>
+    </template>
+
+    <template x-if="scoped.length > 0 && visible.length === 0">
+      <div class="empty-state" style="margin-top:20px;">
+        <span class="empty-state-icon" x-html="Icons.search"></span>
+        <p class="empty-state-title">No tasks match your filters</p>
+        <p class="empty-state-desc">Try a different search term, or clear the filters to see everything again.</p>
+        <div class="empty-state-actions"><button class="btn btn-secondary" @click="reset">Clear filters</button></div>
+      </div>
+    </template>
+
+    <div class="tasks-grid">
+      <template x-for="task in visible" :key="task.id">
+        <article class="task-card" :class="{ 'is-completed': task.completed }">
+          <div class="task-card-header">
+            <button class="task-check" :class="{ 'is-done': task.completed }" @click="toggle(task)" :aria-label="task.completed ? 'Mark pending' : 'Mark complete'">
+              <span x-show="task.completed" x-html="Icons.check"></span>
+            </button>
+            <div style="flex:1;min-width:0;">
+              <h3 class="task-card-title" :class="{ 'is-done': task.completed }" x-text="task.title"></h3>
+              <template x-if="task.description"><p class="task-card-desc" x-text="task.description"></p></template>
+            </div>
+          </div>
+          <div class="task-card-badges">
+            <span class="badge" :class="'badge-priority-' + task.priority.toLowerCase()" x-text="task.priority"></span>
+            <span class="badge" :class="'badge-category-' + task.category.toLowerCase().replace(/\s+/g,'-')" x-text="task.category"></span>
+          </div>
+          <div class="task-card-footer">
+            <span class="task-due" :class="{ 'is-overdue': isOverdue(task) }">
+              <span x-html="Icons.calendar"></span><span x-text="formatDue(task)"></span>
+            </span>
+            <div style="display:flex;gap:4px;">
+              <button class="icon-btn" @click="edit(task)" aria-label="Edit" x-html="Icons.pencil"></button>
+              <button class="icon-btn" @click="del(task)" aria-label="Delete" x-html="Icons.trash"></button>
+            </div>
+          </div>
+        </article>
+      </template>
+    </div>
+  </main>
+  <div id="toast-container"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/date.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/icons.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/shell.js"></script>
+  <script src="../js/guard.js"></script>
+  <script src="../js/stores.js"></script>
+  <script src="../js/pages/tasks.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <script>(function(){ if (!Guard.requireAuth()) return; mountShell('completed'); })();</script>
+</body>
+</html>

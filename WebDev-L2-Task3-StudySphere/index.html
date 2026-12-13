@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySphere — Student Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('studysphere.theme'));var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header class="landing-header">
+    <a href="index.html" class="brand">
+      <span class="brand-logo" id="landing-logo"></span>
+      StudySphere
+    </a>
+    <nav class="landing-nav">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="landing-actions">
+      <a href="login.html" class="btn btn-secondary btn-sm">Sign in</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get started</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="hero-badge" id="hero-badge"></span>
+    <h1 class="hero-title">Your academic life, <span class="gradient">finally in one place.</span></h1>
+    <p class="hero-sub">StudySphere helps you plan assignments, exams, projects and study sessions — and actually finish them.</p>
+    <div class="hero-actions">
+      <a href="register.html" class="btn btn-primary">Create free account</a>
+      <a href="login.html" class="btn btn-secondary">Sign in</a>
+    </div>
+    <p class="hero-trust">
+      <span id="trust-1">✓ No credit card</span>
+      <span id="trust-2">✓ Stored on your device</span>
+      <span id="trust-3">★ Free forever</span>
+    </p>
+  </section>
+
+  <section class="features" id="features">
+    <div class="features-head">
+      <p class="features-eyebrow">Features</p>
+      <h2 class="features-title">Everything you need to stay organised.</h2>
+      <p class="features-sub">No clutter, no noise — just the essentials a student actually needs.</p>
+    </div>
+    <div class="features-grid" id="features-grid"></div>
+  </section>
+
+  <section class="steps-section" id="how">
+    <div style="max-width:1152px;margin:0 auto;">
+      <p class="features-eyebrow">How it works</p>
+      <h2 class="features-title">Set up in less than a minute.</h2>
+      <div class="steps-grid" id="steps-grid"></div>
+    </div>
+  </section>
+
+  <section class="cta-section" id="about">
+    <h2 class="cta-title">Ready to take control of your semester?</h2>
+    <p class="cta-sub">Join StudySphere and turn your task list into real progress — completely free.</p>
+    <div class="cta-actions">
+      <a href="register.html" class="btn btn-white">Create free account</a>
+      <a href="login.html" class="btn btn-ghost-white">Sign in</a>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="landing-footer-inner">
+      <span>© <span id="year"></span> StudySphere · Built with HTML, CSS, JavaScript and Alpine.js.</span>
+      <span><a href="login.html" style="color:var(--primary);font-weight:600;">Sign in</a> · <a href="register.html" style="color:var(--primary);font-weight:600;">Create account</a></span>
+    </div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/date.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/pages/landing.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
+</html>

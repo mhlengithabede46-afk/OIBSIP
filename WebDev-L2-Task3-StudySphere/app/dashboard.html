@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — StudySphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('studysphere.theme'));var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body x-data="dashboardPage()">
+  <div id="shell"></div>
+  <main class="app-main">
+    <div class="page-header">
+      <div>
+        <p class="page-eyebrow" x-text="todayLabel"></p>
+        <h1 class="page-h1" x-text="greeting + ', ' + firstName"></h1>
+        <p class="page-sub" x-text="summary"></p>
+      </div>
+      <button class="btn btn-primary" @click="$store.ui.openTaskForm()" x-html="Icons.plus + '<span>Add Task</span>'"></button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <div>
+            <p class="stat-label">Total tasks</p>
+            <p class="stat-value" x-text="$store.tasks.stats.total"></p>
+          </div>
+          <span class="stat-icon stat-icon-indigo" x-html="Icons.list"></span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <div>
+            <p class="stat-label">Pending</p>
+            <p class="stat-value" x-text="$store.tasks.stats.pending"></p>
+          </div>
+          <span class="stat-icon stat-icon-amber" x-html="Icons.clock"></span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <div>
+            <p class="stat-label">Completed</p>
+            <p class="stat-value" x-text="$store.tasks.stats.completed"></p>
+          </div>
+          <span class="stat-icon stat-icon-emerald" x-html="Icons.check"></span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <div>
+            <p class="stat-label">Overdue</p>
+            <p class="stat-value" x-text="$store.tasks.stats.overdue"></p>
+          </div>
+          <span class="stat-icon stat-icon-red" x-html="Icons.alertTriangle"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div>
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">Upcoming deadlines</h2>
+            <a href="tasks.html" class="section-link">View all</a>
+          </div>
+          <template x-if="upcoming.length === 0">
+            <p class="section-empty">No upcoming deadlines. Add a task with a due date to see it here.</p>
+          </template>
+          <template x-for="task in upcoming" :key="task.id">
+            <div class="task-row">
+              <button class="task-check" :class="{ 'is-done': task.completed }" @click="toggle(task)"></button>
+              <div class="task-body">
+                <p class="task-title" :class="{ 'is-done': task.completed }" x-text="task.title"></p>
+                <p class="task-meta" :class="{ 'is-overdue': isOverdue(task) }">
+                  <span x-text="task.category"></span> · <span x-text="formatDue(task)"></span>
+                </p>
+              </div>
+              <div class="task-actions">
+                <button class="icon-btn" @click="edit(task)" aria-label="Edit" x-html="Icons.pencil"></button>
+                <button class="icon-btn" @click="del(task)" aria-label="Delete" x-html="Icons.trash"></button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="section-card progress-card">
+          <div class="progress-card-head">
+            <h2 class="progress-card-title">Overall progress</h2>
+            <span class="progress-card-meta" x-text="$store.tasks.stats.completed + '/' + $store.tasks.stats.total + ' done'"></span>
+          </div>
+          <div class="progress-ring-wrap">
+            <div class="progress-ring-box">
+              <svg width="112" height="112" viewBox="0 0 112 112">
+                <circle cx="56" cy="56" r="51" fill="none" stroke="var(--border)" stroke-width="10"/>
+                <circle cx="56" cy="56" r="51" fill="none" stroke="var(--primary)" stroke-width="10" stroke-linecap="round"
+                        :stroke-dasharray="circumference"
+                        :stroke-dashoffset="circumference - circumference * $store.tasks.stats.completionRate / 100"/>
+              </svg>
+              <span class="progress-ring-value" x-text="$store.tasks.stats.completionRate + '%'"></span>
+            </div>
+            <div class="progress-stats">
+              <div class="progress-stat"><span class="progress-stat-label">Pending</span><span class="progress-stat-value" x-text="$store.tasks.stats.pending"></span></div>
+              <div class="progress-stat"><span class="progress-stat-label">Completed</span><span class="progress-stat-value is-success" x-text="$store.tasks.stats.completed"></span></div>
+              <div class="progress-stat"><span class="progress-stat-label">Overdue</span><span class="progress-stat-value is-danger" x-text="$store.tasks.stats.overdue"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">Due today</h2>
+            <span class="due-today-badge" x-text="$store.tasks.dueTodayItems.length"></span>
+          </div>
+          <template x-if="$store.tasks.dueTodayItems.length === 0">
+            <p class="section-empty">Nothing due today.</p>
+          </template>
+          <template x-for="task in $store.tasks.dueTodayItems" :key="'dt-' + task.id">
+            <div class="task-row">
+              <button class="task-check" :class="{ 'is-done': task.completed }" @click="toggle(task)"></button>
+              <div class="task-body">
+                <p class="task-title" x-text="task.title"></p>
+                <p class="task-meta" x-text="task.category"></p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" style="margin-top:20px;">
+      <div class="section-head">
+        <h2 class="section-title">Recent tasks</h2>
+        <a href="tasks.html" class="section-link">View all</a>
+      </div>
+      <template x-if="recent.length === 0">
+        <div class="section-empty">
+          <p>You have not created any tasks yet.</p>
+          <button class="btn btn-secondary btn-sm" style="margin-top:12px;" @click="$store.ui.openTaskForm()" x-html="Icons.plus + '<span>Create your first task</span>'"></button>
+        </div>
+      </template>
+      <template x-for="task in recent" :key="'r-' + task.id">
+        <div class="task-row">
+          <button class="task-check" :class="{ 'is-done': task.completed }" @click="toggle(task)"></button>
+          <div class="task-body">
+            <p class="task-title" :class="{ 'is-done': task.completed }" x-text="task.title"></p>
+            <p class="task-meta"><span x-text="task.category"></span> · <span x-text="formatDue(task)"></span></p>
+          </div>
+        </div>
+      </template>
+    </div>
+  </main>
+  <div id="toast-container"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/date.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/icons.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/shell.js"></script>
+  <script src="../js/guard.js"></script>
+  <script src="../js/stores.js"></script>
+  <script src="../js/pages/dashboard.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <script>
+    (function() {
+      if (!Guard.requireAuth()) return;
+      mountShell('dashboard');
+    })();
+  </script>
+</body>
+</html>

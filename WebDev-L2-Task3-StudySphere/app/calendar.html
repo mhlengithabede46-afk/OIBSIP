@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar — StudySphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('studysphere.theme'));var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body x-data="calendarPage()">
+  <div id="shell"></div>
+  <main class="app-main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-h1">Calendar</h1>
+        <p class="page-sub">See when your academic responsibilities are due.</p>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="calendar-head">
+        <div class="calendar-month-nav">
+          <button class="icon-btn" @click="prevMonth" aria-label="Previous month" x-html="Icons.chevronLeft"></button>
+          <span class="calendar-month-label" x-text="monthLabel"></span>
+          <button class="icon-btn" @click="nextMonth" aria-label="Next month" x-html="Icons.chevronRight"></button>
+        </div>
+        <button class="btn btn-secondary btn-sm" @click="goToday">Today</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <template x-for="d in weekdays"><div class="calendar-weekday" x-text="d"></div></template>
+      </div>
+
+      <div class="calendar-grid">
+        <template x-for="cell in cells" :key="cell.iso">
+          <button class="calendar-cell" :class="{ 'is-selected': cell.iso === selectedDate, 'is-out': !cell.inMonth }" @click="selectedDate = cell.iso">
+            <span class="calendar-day" :class="{ 'is-today': isToday(cell.iso) }" x-text="cell.dayNumber"></span>
+            <template x-if="cell.tasks.length > 0">
+              <span class="calendar-dots">
+                <template x-for="task in cell.tasks.slice(0, 3)" :key="task.id">
+                  <span class="calendar-dot" :class="task.completed ? 'dot-done' : 'dot-' + task.priority.toLowerCase()"></span>
+                </template>
+                <template x-if="cell.tasks.length > 3"><span class="calendar-more" x-text="'+' + (cell.tasks.length - 3)"></span></template>
+              </span>
+            </template>
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <div class="section-card" style="margin-top:20px;">
+      <div class="day-panel-head">
+        <span x-html="Icons.calendar"></span>
+        <span class="day-panel-title" x-text="selectedDateLabel"></span>
+      </div>
+
+      <template x-if="selectedTasks.length === 0">
+        <div class="empty-state">
+          <p class="empty-state-title">Nothing due on this day</p>
+          <p class="empty-state-desc">Select another day, or add a task with this due date.</p>
+        </div>
+      </template>
+
+      <template x-for="task in selectedTasks" :key="task.id">
+        <div class="task-row">
+          <button class="task-check" :class="{ 'is-done': task.completed }" @click="toggle(task)"></button>
+          <div class="task-body">
+            <p class="task-title" :class="{ 'is-done': task.completed }" x-text="task.title"></p>
+            <p class="task-meta"><span x-text="task.category"></span> · <span x-text="task.priority"></span></p>
+          </div>
+          <div class="task-actions">
+            <button class="icon-btn" @click="edit(task)" aria-label="Edit" x-html="Icons.pencil"></button>
+            <button class="icon-btn" @click="del(task)" aria-label="Delete" x-html="Icons.trash"></button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </main>
+  <div id="toast-container"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/date.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/icons.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/shell.js"></script>
+  <script src="../js/guard.js"></script>
+  <script src="../js/stores.js"></script>
+  <script src="../js/pages/calendar.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <script>(function(){ if (!Guard.requireAuth()) return; mountShell('calendar'); })();</script>
+</body>
+</html>

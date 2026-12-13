@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — StudySphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('studysphere.theme'));var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(!s&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body x-data="loginPage()">
+  <div class="auth-wrap">
+    <aside class="auth-brand" id="auth-brand"></aside>
+    <main class="auth-form-panel">
+      <div class="auth-mobile-header">
+        <a href="index.html" id="mobile-brand"></a>
+        <a href="index.html">Back to home</a>
+      </div>
+      <div class="auth-form-wrap">
+        <div class="auth-form-inner">
+          <h1 class="auth-title">Welcome back</h1>
+          <p class="auth-sub">Sign in to continue where you left off.</p>
+          <form class="auth-form" @submit.prevent="submit">
+            <template x-if="error"><div class="auth-error" x-text="error"></div></template>
+            <div>
+              <label class="label" for="login-email">Email</label>
+              <input id="login-email" class="input" type="email" x-model="form.email" autocomplete="email" placeholder="you@university.edu">
+              <template x-if="errors.email"><p class="error-text" x-text="errors.email"></p></template>
+            </div>
+            <div>
+              <label class="label" for="login-password">Password</label>
+              <div class="password-wrap">
+                <input id="login-password" class="input" :type="showPw ? 'text' : 'password'" x-model="form.password" autocomplete="current-password" placeholder="••••••••">
+                <button type="button" class="password-toggle" @click="showPw = !showPw" :aria-label="showPw ? 'Hide password' : 'Show password'" x-html="showPw ? Icons.eyeOff : Icons.eye"></button>
+              </div>
+              <template x-if="errors.password"><p class="error-text" x-text="errors.password"></p></template>
+            </div>
+            <button type="submit" class="btn btn-primary" :disabled="submitting" x-text="submitting ? 'Signing in...' : 'Sign in'"></button>
+          </form>
+          <p class="auth-footer">Don't have an account? <a href="register.html">Create one</a></p>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="toast-container"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/date.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/pages/login.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
+</html>
